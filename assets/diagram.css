@@ -1,0 +1,92 @@
+.sim {
+  container-type:inline-size;
+  --memory:var(--far);
+}
+.sim .plot {
+  display:grid;
+  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+  padding-bottom:42px;
+}
+.sim #diagram,.sim .closeup {height:clamp(346px,55cqw,430px)}
+.sim .legend span::before {display:none}
+.sim .legend {gap:8px 14px;padding:14px 8px}
+.sim .legend span {gap:4px;white-space:nowrap}
+.sim .pose {
+  --dot:var(--memory);
+  stroke:var(--dot);
+  fill:var(--panel);
+  stroke-width:2.2;
+}
+.sim svg.pose {width:18px;height:18px;flex:none}
+.sim .pose.recent {--dot:var(--his)}
+.sim .pose.current {--dot:var(--cur)}
+.sim .pose.virtual {--dot:var(--active)}
+.sim .pose:is(.recent,.current,.virtual) {fill:var(--dot);stroke:var(--panel);stroke-width:1}
+.sim .pose.far {fill:none}
+.closeup {
+  min-width:0;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  border-left:1px solid var(--line);
+  background:color-mix(in srgb,var(--panel) 66%,var(--bg));
+  padding:14px 12px;
+}
+.closeup-title,.memory-choice,#comparison,#comparison span {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.closeup-title {
+  font:500 12px/1.4 var(--mono);
+  text-transform:uppercase;
+  color:var(--sub);
+  justify-content:space-between;
+}
+#closeup-radius {color:var(--active);text-transform:none}
+#sphere {min-height:0;height:100%;width:100%}
+#sphere .boundary {stroke:var(--active);stroke-width:1.6;fill:var(--mist)}
+#sphere .spoke {stroke:var(--active);stroke-width:1.4}
+#sphere [data-frame] {cursor:pointer}
+#sphere [data-frame]:not(.selected,:hover) {opacity:.85}
+#sphere .highlight {stroke-width:1.7;stroke:var(--ink);fill:var(--panel)}
+.inspection {text-align:center}
+.memory-choice {gap:8px}
+.memory-choice button {width:32px;height:32px;font-size:15px;color:var(--soft)}
+#memory-id {min-width:10ch;font:550 13px/1.4 var(--mono)}
+#comparison {gap:10px;font:500 13px/1.45 var(--mono)}
+#comparison span {gap:5px;white-space:nowrap}
+#comparison .ico {color:var(--sub)}
+#comparison .pose {width:25px;height:25px}
+#orientation {font-size:12px;margin-top:3px;color:var(--sub)}
+@container (max-width:670px) {
+  .sim .legend {display:grid;grid-template-columns:repeat(3,auto);column-gap:28px}
+  .closeup-title {font-size:11px}
+  #comparison {font-size:12px;gap:6px}
+  #comparison span {gap:3px}
+}
+@container (max-width:520px) {
+  .sim .plot {grid-template-columns:100%;padding-bottom:36px}
+  .sim #diagram {height:clamp(232px,76cqw,340px)}
+  .sim .closeup {
+    grid-template-columns:minmax(0,1fr) max(42%,153px);
+    grid-template-rows:1fr;
+    border-left:0;
+    border-top:1px solid var(--line);
+    padding:4px 8px 4px 0;
+    height:clamp(164px,53cqw,238px);
+  }
+  #sphere {grid-area:1/1}
+  .closeup-title,.inspection {grid-area:1/2}
+  .closeup-title {align-self:start;flex-direction:column;margin-top:10px;gap:2px}
+  .inspection {align-self:center;margin-top:43px}
+  #comparison {font-size:11px;gap:4px}
+  #comparison .pose {width:22px;height:22px}
+  .memory-choice {gap:0}
+  #memory-id {font-size:12px}
+  .sim .legend {gap:7px 12px;font-size:11px}
+  .sim .legend span {gap:3px}
+  .sim .legend .pose {width:15px;height:15px}
+}
+@container (max-width:334px) {
+  .sim .legend {gap:5px;font-size:10px}
+}

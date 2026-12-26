@@ -1,0 +1,76 @@
+/* The film contains the labels in its margins. Local HTML labels resize with the tiles. */
+#revisit .intro{max-width:82ch;margin-top:14px}
+.revisit-player{position:relative;margin:30px auto 0;scroll-margin-top:18px}
+.revisit-player video{position:absolute;inset:0;width:100%;height:100%;opacity:.001;pointer-events:none}
+.revisit-player figcaption,.revisit-label,.revisit-foot,.revisit-foot a,#paper-frame{
+  display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.revisit-player figcaption{color:var(--sub);font:440 13px/1.5 var(--mono);
+  padding-bottom:13px;border-bottom:1px solid var(--line);margin-bottom:13px}
+.revisit-player figcaption b{color:var(--ink);font:560 16px/1.4 Geist,sans-serif}
+.revisit-player figcaption b span{font:450 13px/1.5 var(--mono);color:var(--sub);margin-left:8px}
+.revisit-main,.revisit-grid{display:grid;gap:16px}
+.revisit-main{grid-template-columns:repeat(3,minmax(0,1fr))}
+.revisit-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.revisit-view{min-width:0;position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:7px}
+.revisit-label{width:100%;font-size:14px;line-height:1.25;letter-spacing:-.01em;text-align:left}
+.revisit-label b{font-weight:540}
+.revisit-label span{font:470 13px/1.2 var(--mono);color:var(--soft);letter-spacing:-.04em}
+.revisit-main .revisit-label,.revisit-main .revisit-label span{font-size:16px}
+.revisit-view canvas{display:block;width:100%;aspect-ratio:1.5;border-radius:9px;background:var(--panel)}
+.revisit-view[data-view="ours"] :is(b,.revisit-label span){color:var(--active);font-weight:640}
+.revisit-view[data-view="ours"] canvas{outline:2px solid var(--active);outline-offset:1px}
+.revisit-player .transport{position:relative;margin:10px 0 16px;color:var(--soft);gap:14px}
+.revisit-player .play{color:var(--ink)}
+.revisit-player time{color:var(--ink);min-width:6ch}
+.revisit-tick{position:absolute;width:3px;height:13px;border-radius:2px;background:var(--ink);
+  transform:translateX(-50%);pointer-events:none;box-shadow:0 0 0 1px var(--bg)}
+#paper-frame{border:1px solid var(--line);border-radius:7px;color:var(--active);gap:6px;
+  font:550 13px/1.45 Geist,sans-serif;padding:6px 11px;white-space:nowrap}
+#paper-frame:hover,#paper-frame.at-frame{background:var(--mist);border-color:var(--active)}
+.revisit-grid button:hover,.revisit-grid button:focus-visible{color:var(--active)}
+.revisit-grid button:hover canvas{outline:2px solid var(--active);outline-offset:1px}
+.revisit-foot{position:relative;margin-top:17px;font-size:14px;color:var(--sub)}
+.revisit-foot a{color:var(--active);font-weight:540;gap:4px;white-space:nowrap}
+.revisit-foot a:hover{text-decoration:underline}
+@media (min-width:901px){
+  .revisit-player{max-width:min(100%,max(940px,121svh))}
+}
+@media (max-width:1070px){
+  .revisit-label,.revisit-label span{font-size:12px}
+  .revisit-grid,.revisit-main{gap:14px 10px}
+  .revisit-label{gap:4px}
+}
+@media (max-width:940px){
+  .revisit-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .revisit-grid .revisit-label{flex-wrap:wrap;align-items:flex-start;flex-direction:column}
+  .revisit-main .revisit-label,.revisit-main .revisit-label span{font-size:14px}
+}
+@media (max-width:760px){
+  .revisit-player figcaption{flex-direction:column;gap:5px;align-items:flex-start;font-size:12px}
+  .revisit-player figcaption b{font-size:14px}
+  .revisit-player figcaption b span{font-size:12px}
+  .revisit-player .transport{gap:9px}
+  .revisit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .revisit-grid .revisit-label{flex-direction:row;align-items:center}
+  .revisit-foot{align-items:flex-start;flex-direction:column;font-size:13px}
+  #paper-frame{gap:4px;padding:6px 8px;font-size:12px}
+  #paper-frame span{display:none}
+}
+@media (max-width:580px){
+  .revisit-player{margin-top:22px}
+  .revisit-main{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .revisit-main [data-view="gt"]{grid-column:1/-1;width:72%;margin:auto}
+  .revisit-main .revisit-label,.revisit-main .revisit-label span{font-size:12px}
+  .revisit-player .transport{margin:10px 0 12px;gap:5px}
+  .revisit-player .end{display:none}
+  .revisit-view{gap:5px}
+  .revisit-view canvas{border-radius:6px}
+  .revisit-grid .revisit-label{flex-wrap:nowrap}
+  .revisit-player .rate{margin-right:3px}
+}
+@media (max-width:365px){
+  .revisit-label,.revisit-label span,.revisit-main .revisit-label,.revisit-main .revisit-label span{
+    font-size:11px
+  }
+}

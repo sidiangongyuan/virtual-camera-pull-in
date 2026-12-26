@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+  <title>Virtual Camera Pull-In: Keeping Frozen Streaming World Models Coherent under Fast Camera Motion</title>
+  <meta name="description" content="Pull-in keeps frozen streaming world models coherent under fast camera motion. No training.">
+  <meta property="og:title" content="Virtual Camera Pull-In: Keeping Frozen Streaming World Models Coherent under Fast Camera Motion">
+  <meta property="og:description" content="Pull-in keeps frozen streaming world models coherent under fast camera motion. No training.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sidiangongyuan.github.io/virtual-camera-pull-in/">
+  <meta property="og:image" content="https://sidiangongyuan.github.io/virtual-camera-pull-in/assets/media/teaser.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/mark.svg">
+  <script>
+    try {
+      if (localStorage.getItem('pull-in-theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/probe.css">
+  <link rel="stylesheet" href="assets/diagram.css">
+  <link rel="stylesheet" href="assets/overview.css">
+  <link rel="stylesheet" href="assets/revisit.css">
+  <script defer src="assets/icons.js"></script>
+  <script defer src="assets/telemetry.js"></script>
+  <script defer src="assets/trajectory.js"></script>
+  <script defer src="assets/data.js"></script>
+  <script defer src="assets/site.js"></script>
+  <script defer src="assets/probe.js"></script>
+  <script defer src="assets/method.js"></script>
+  <script defer src="assets/overview.js"></script>
+  <script defer src="assets/revisit-data.js"></script>
+  <script defer src="assets/revisit.js"></script>
+</head>
+<body>
+<a class="skip" href="#abstract">Skip comparison</a>
+<header class="nav">
+  <a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="34" height="34">Pull-In</a>
+  <nav aria-label="Page" id="links">
+    <a href="#abstract">Abstract</a><a href="#explainer">Explainer</a><a href="#method">Method</a><a href="#videos">Videos</a>
+    <a href="#kitti">KITTI</a><a href="#revisit">Revisit</a><a href="#results">Results</a>
+  </nav>
+  <div class="tools">
+    <a href="#citation" class="cite-link"><i data-icon="code"></i>BibTeX</a>
+    <button id="theme" class="icon-btn" aria-label="Switch to light mode"></button>
+    <button id="menu" class="icon-btn" aria-label="Toggle navigation" aria-controls="links"
+            aria-expanded="false"><i data-icon="menu-2"></i></button>
+  </div>
+</header>
+<main>
+  <section id="top" class="hero" aria-label="Virtual Camera Pull-In comparison">
+    <video id="reel" src="assets/media/hero.mp4" poster="assets/media/hero.jpg" muted loop playsinline
+           preload="auto" aria-label="Synchronized native and pull-in views, LOCI-4step" aria-hidden="true"></video>
+    <canvas id="screen" aria-hidden="true"></canvas>
+    <div class="shade"></div>
+    <div class="title">
+      <h1>Virtual Camera <span>Pull-In</span></h1>
+      <p class="subtitle">Keeping Frozen Streaming World Models Coherent under Fast Camera Motion</p>
+      <p class="authors"><span class="author">Kang Yang</span>, <span class="author">Peng Wang</span>, <span class="author">Deying Li</span>, <span class="author">Yongcai Wang</span>
+        <span class="affiliations"><span>Renmin University of China</span></span></p>
+      <div class="resources" aria-label="Publication links">
+        <a href="paper.pdf"><i data-icon="file-text"></i>Paper</a>
+      </div>
+    </div>
+    <div class="split-zone">
+      <div class="divider">
+        <button class="handle" type="button" role="slider" aria-label="Native view width"
+                aria-valuenow="50" aria-valuemin="0" aria-valuemax="100">
+          <i data-icon="chevron-left"></i><i data-icon="chevron-right"></i>
+        </button>
+        <span class="drag-hint">Drag to compare</span>
+      </div>
+    </div>
+    <div class="sides">
+      <div class="native"><span class="flag"><b></b>Native</span>
+        <span id="collapsed" hidden><i data-icon="alert-triangle"></i>Collapsed</span>
+      </div>
+      <div class="ours"><span class="flag"><b></b>Pull-in</span></div>
+    </div>
+    <div class="deck">
+      <div class="readout">
+        <div class="shot">
+          <p class="slogan">Move fast. <span>Keep the world in view.</span></p>
+          <p class="clipline"><strong>LOCI-4step</strong> <span>CARLA Town15 · Route 022</span>
+            <span>×8 · 8.0 m/s</span></p>
+        </div>
+        <div class="travel">
+          <svg id="route" aria-hidden="true" viewBox="0 0 112 64">
+            <polyline id="course"/><polyline id="traveled"/><circle r="3.4" id="position"/>
+          </svg>
+          <div><span>Camera travel</span><output id="distance">0.0</output> m</div>
+        </div>
+      </div>
+      <div class="transport" id="hero-controls">
+        <button class="play icon-btn" aria-label="Play video"></button><time>00:00.0</time>
+        <div class="scrub"><input type="range" aria-label="Seek through comparison" min="0" max="1200" value="0" step="1">
+          <button id="onset" aria-label="Jump to first flat sample" title="Jump to first flat sample"></button>
+        </div>
+        <span class="end"></span>
+        <button class="icon-btn expand" aria-label="Expand comparison"><i data-icon="maximize"></i></button>
+      </div>
+      <div class="hero-detail">
+        <span id="phase">Real prefix</span>
+        <a href="#abstract" aria-label="Explore the paper"><i data-icon="chevron-down"></i></a>
+        <button id="first-flat"><span></span>First flat sample <b></b></button>
+      </div>
+    </div>
+    <p class="media-error" hidden>This browser could not decode the H.264 video.</p>
+  </section>
+
+  <div class="page">
+    <section id="abstract">
+      <div class="numbers">
+        <article><h3>Flat frames</h3><div>61% <i data-icon="arrow-right"></i> <em>2%</em></div><p>LOCI-4step · 8 fast clips</p></article>
+        <article><h3>DINOv2 similarity</h3><div>0.160 <i data-icon="arrow-right"></i> <em>0.468</em></div><p>LOCI-4step · 8 fast clips vs. ground truth</p></article>
+        <article><h3>Frozen models</h3><div><em>4</em></div><p>Released models</p></article>
+        <article><h3>Sampling time</h3><div>≈ +2%</div><p>LOCI-4step · KITTI 04</p></article>
+      </div>
+      <div class="essay">
+        <div><p class="kicker">Overview</p><h2>Abstract</h2></div>
+        <p id="summary"></p>
+      </div>
+    </section>
+
+    <section id="explainer" class="chapter">
+      <p class="kicker">Explainer <span>/</span> 6 min</p>
+      <h2>The paper in six minutes</h2>
+      <p class="intro">Why distant memory frames break a streaming world model, and how pull-in keeps them
+        close. English narration and captions.</p>
+      <video class="explainer-video" controls playsinline preload="none" width="1920" height="1080"
+             src="assets/media/explainer.mp4" poster="assets/media/explainer.jpg"
+             aria-label="Explainer video of the paper, 5 minutes 59 seconds"></video>
+    </section>
+
+    <section id="method" class="chapter">
+      <p class="kicker">Method <span>/</span> §3.2–3.4</p>
+      <h2>How pull-in works</h2>
+      <div class="method-grid why">
+        <div class="explainer">
+          <h3>Why do distant frames matter?</h3>
+          <p>As the camera moves away from a memory frame, the translation term in the
+          relative camera transform grows. A few tokens can then dominate attention.</p>
+          <p>On Unvanquished, the native video starts to collapse 10.8 s after the prefix,
+          during the chunk that begins at 10.0 s. For the 14 memory frames 30–60 m away,
+          memory-only pull-in reduces the standard deviation of the translation term in the
+          attention logits from <b class="probe-native">19.18</b> to <b class="probe-ours">0.89</b>.</p>
+        </div>
+        <figure id="probe"></figure>
+      </div>
+      <div class="method-grid geometry">
+        <div class="explainer">
+          <h3>Bring memory cameras closer.</h3>
+          <p>LOCI-4step anchors each chunk at its first camera. Each sink or panorama bank camera
+          beyond radius <var>D</var> slides along the line to the anchor, stopping at the sphere.
+          It keeps its viewing direction. Recent frames stay at their true positions.</p>
+          <div class="equation" aria-label="Virtual centre equals anchor plus the offset scaled by D divided by the larger of D and the original distance">
+            <b>c</b>′<sub>f</sub> = <b>c</b> + <span class="fraction"><span>D</span><span>max(D, d)</span></span>
+            (<b>c</b><sub>f</sub> − <b>c</b>)
+          </div>
+          <p class="definition">The anchor is <b>c</b>. The original camera centre <b>c</b><sub>f</sub> lies
+          a distance <var>d</var> away.</p>
+          <h3>Read a copy of the cache.</h3>
+          <p>Pull-in edits a copy of the cached keys and values, which the denoising passes and the
+          commit pass read. The model then computes attention as before, and the cache keeps each
+          finished chunk at its true poses.</p>
+        </div>
+        <figure class="sim">
+          <figcaption><div><b>LOCI-4step</b><span id="trace-name"></span></div>
+            <span class="mono" id="chunk"></span></figcaption>
+          <div class="plot">
+            <canvas id="diagram" role="img" aria-label="Overhead view of the recorded path, memory cameras, recent frames and virtual cameras"></canvas>
+            <span id="moved"></span>
+            <button id="replay" title="Replay the projection"><i data-icon="refresh"></i>Replay pull-in</button>
+          </div>
+          <div class="legend">
+            <span class="sink">Sink</span><span class="bank">Panorama bank</span>
+            <span class="recent">Recent window</span><span class="current">Anchor</span>
+            <span class="far">Pull-in path</span><span class="virtual">Virtual pose</span>
+          </div>
+          <div class="simulation-controls">
+            <div>
+              <button id="previous" class="icon-btn" aria-label="Previous chunk"><i data-icon="player-skip-back"></i></button>
+              <button id="animate" class="icon-btn" aria-label="Pause animation"></button>
+              <button id="next" class="icon-btn" aria-label="Next chunk"><i data-icon="player-skip-forward"></i></button>
+            </div>
+            <label for="radius">Radius <var>D</var></label>
+            <input type="range" id="radius" min="0.5" max="12" step="0.5" value="2">
+            <output for="radius" id="metres">2.0 m</output>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section id="videos" class="chapter">
+      <p class="kicker">Video comparisons <span>/</span> Fast motion</p>
+      <h2>Four frozen world models</h2>
+      <p class="intro">Each four-second preview starts at a different point. Select a pair to see the full sequence.</p>
+      <div id="overview" role="group" aria-label="Synchronized previews of the four models">
+        <div id="previews"></div>
+        <p class="preview-error" hidden>This browser could not decode all four H.264 previews.</p>
+        <div class="transport">
+          <button class="play icon-btn" aria-label="Pause previews"></button>
+          <time>0.0 s</time>
+          <div class="scrub"><input type="range" aria-label="Seek all four previews" min="0" max="4" step="0.01" value="0"></div>
+          <span>4.0 s</span>
+        </div>
+      </div>
+      <h3 class="detail-title">Full sequences</h3>
+      <p class="intro">Choose a thumbnail to change scenes or select a view to enlarge it.
+        Each video opens near the native failure and loops in full.</p>
+      <p class="shortcuts"><kbd>Space</kbd> Play or pause <kbd>←</kbd><kbd>→</kbd> Step one frame</p>
+      <div id="wall"></div>
+    </section>
+    <section id="kitti" class="chapter">
+      <p class="kicker">Video comparisons <span>/</span> KITTI</p>
+      <h2>Real drives</h2>
+      <p class="intro">On KITTI 04, the native views dissolve into noise. With pull-in, both models
+        keep the road and trees in view. The LOCI-4step camera approaches the white van
+        more slowly than commanded.</p>
+      <div id="drives"></div>
+    </section>
+
+    <section id="revisit" class="chapter" aria-labelledby="revisit-title">
+      <p class="kicker">Figure 4 <span>/</span> LOCI-4step</p>
+      <h2 id="revisit-title">One street, twelve strategies</h2>
+      <p class="intro">After 61.1 seconds of generation, the commanded camera returns to its pose at
+        3.9 seconds. Look for the street lamp, the sidewalk and the buildings on the right.</p>
+      <figure class="revisit-player">
+        <figcaption>
+          <b>CARLA Town15 · Route 022 <span>×8 · 8.0 m/s</span></b>
+          <span class="score-key">DINO vs. ground truth at 61.1 s</span>
+        </figcaption>
+        <video muted loop playsinline preload="none" aria-hidden="true"></video>
+        <div class="revisit-main" role="group" aria-label="Side-by-side comparison"></div>
+        <div class="transport">
+          <button class="play icon-btn" aria-label="Play video"></button>
+          <time></time>
+          <div class="scrub">
+            <input type="range" min="0" step="1" value="0" aria-label="Generation time in the revisit video">
+            <span class="revisit-tick" aria-hidden="true"></span>
+          </div>
+          <span class="end"></span>
+          <button id="paper-frame" title="Pause on the frame in Figure 4">
+            <i data-icon="focus-2"></i>Figure 4<span> · 61.1 s</span>
+          </button>
+        </div>
+        <p class="media-error" hidden>This browser could not decode the H.264 video.</p>
+        <div class="revisit-grid" role="group" aria-label="Choose a strategy to compare above"></div>
+        <div class="revisit-foot">
+          <span>Select a smaller view to compare it with ground truth and memory-only pull-in.</span>
+          <a href="assets/media/carla-022-revisit.mp4" download><i data-icon="arrow-down"></i>Download MP4</a>
+        </div>
+      </figure>
+    </section>
+
+    <section id="results" class="chapter">
+      <p class="kicker">Results <span>/</span> Table 2</p>
+      <h2>Training-free strategies on LOCI-4step</h2>
+      <p class="intro">Memory-only pull-in ranks first in DINO similarity and rotation share,
+        and second in revisit DINO.</p>
+      <div class="rank-key">
+        <span><b class="best">Best</b> and <span class="second">second best</span>. On the fast clips, the ranks
+        cover the methods with fewer than 10% flat frames. Ties share a rank.</span>
+      </div>
+      <div class="metric-switch" role="group" aria-label="Table columns"></div>
+      <div class="table-wrap" role="region" aria-label="Table 2">
+        <table>
+          <thead></thead>
+          <tbody id="scores"></tbody>
+        </table>
+      </div>
+      <div class="notes">
+        <p><b>Image quality.</b> Flat counts frames with less than 20% of the reference frame’s high-frequency
+          energy. DINO measures DINOv2 cosine similarity. R-DINO uses annotated revisits.</p>
+        <p><b>Camera path.</b> VGGT tracks the reference videos on seven fast clips. Reg. measures
+          registration. Rot. and Trans. count frames within 30° and 50 m of the command, respectively.
+          Unregistered frames count as misses.</p>
+        <p><b>Displacement.</b> On the outbound leg of CARLA 008 ×8, Disp. divides the camera’s distance
+          from the end of the real prefix in the generated video by the same distance in the ground-truth video
+          and takes the median over frames sampled every 0.5 s from 2 s after the prefix. The ground-truth video scores 1. n/a: VGGT registers
+          fewer than half of the frames.</p>
+        <p><b>Port.</b> The two labelled adaptations use our 2 m radius.
+          † On some slow clips, all history cameras stay within the radius and the output matches Native.</p>
+      </div>
+    </section>
+
+    <section id="citation" class="chapter">
+      <div class="cite-head">
+        <div><p class="kicker">Citation</p><h2>BibTeX</h2></div>
+        <button id="copy"><i data-icon="copy"></i>Copy BibTeX</button>
+      </div>
+      <pre><code>@article{yang2026pullin,
+  title = {Virtual Camera Pull-In: Keeping Frozen Streaming World Models Coherent under Fast Camera Motion},
+  author = {Kang Yang and Peng Wang and Deying Li and Yongcai Wang},
+  journal = {arXiv preprint},
+  year = {2026}
+}</code></pre>
+    </section>
+    <footer>
+      <div>
+        <p>The comparison videos show unretouched model outputs. We only resize and arrange the frames for comparison.</p>
+        <p>Scenes and recordings: <a href="https://github.com/carla-simulator/carla#license">CARLA</a> (CC BY),
+          <a href="https://unvanquished.net/">Unvanquished, map Vega</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>) and
+          <a href="https://developer.nvidia.com/orca/nvidia-emerald-square">NVIDIA Emerald Square</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a>),
+          rendered in LOCI-revisit-data; <a href="https://www.cvlibs.net/datasets/kitti/">KITTI</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a>).</p>
+      </div>
+      <a href="#top">Back to top <i data-icon="arrow-up"></i></a>
+    </footer>
+  </div>
+</main>
+<dialog id="viewer" aria-label="Enlarged video comparison">
+  <div class="viewer-title"><div><strong></strong><small></small></div>
+    <button class="icon-btn" id="close" aria-label="Close enlarged view"><i data-icon="x"></i></button>
+  </div>
+  <div id="stage"></div>
+  <div id="modes"></div>
+</dialog>
+</body>
+</html>
